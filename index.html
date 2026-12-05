@@ -873,8 +873,8 @@
 
       .teaser {
         height: auto;
-        border: 1px solid var(--teaser-frame);
-        background: var(--teaser-bg);
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
         object-fit: cover;
       }
 
@@ -885,6 +885,8 @@
 
       :root[data-theme="dark"] .teaser-dark {
         display: block;
+        border-color: #30363d;
+        background: #0d1117;
       }
 
       .pub-legend {
@@ -1350,7 +1352,7 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/morse-light.gif" alt="MORSE: an agent groups failure traces by cause, searches papers, model cards and code, then revises the memory harness of a frozen video model; 75.1% on OVO-Bench, 3.1 points above the next-best harness" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/morse-light.gif" alt="MORSE: on a 411-second streaming episode the seed harness answers “wrench”; the editor agent diagnoses failures, researches papers, model cards and code, proposes past-frame recall and validates it, and the answer becomes “screwdriver”. Accuracy with a frozen Qwen3-VL-8B: OVO-Bench 75.1, StreamingBench 78.9, StreamBench 71.6" class="teaser teaser-light" width="480" height="300" loading="lazy">
                     <img src="images/paper/morse.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">New</abbr>
                   </div>
@@ -1369,7 +1371,7 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/dreamcatcher-light.gif" alt="Dreamcatcher: frames with high world-model prediction error are kept in memory, and an evidence gate admits stored segments at query time; 78.9% on OVO-Bench with over 80% fewer input tokens" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/dreamcatcher-light.gif" alt="Dreamcatcher: a frozen V-JEPA 2 marks the image tokens with high prediction error, the online budget allocator keeps fewer tokens for older segments down to a 30% floor, and the evidence gate admits a stored segment only when it helps the question; 78.9 on OVO-Bench with over 80% fewer input tokens" class="teaser teaser-light" width="480" height="300" loading="lazy">
                     <img src="images/paper/dreamcatcher.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">New</abbr>
                   </div>
@@ -1388,7 +1390,7 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/grape-bench-light.gif" alt="GRAPE-Bench: a driving video is corrupted by fog, rain, night, snow and motion blur while a model answers a question; model rankings change between synthetic and real footage, and synthetic fine-tuning lifts real-world accuracy from 76.7% to 81.1%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/grape-bench-light.gif" alt="GRAPE-Bench: one driving video under rain, snow, night and fog with three question levels, where most models miss the level-3 question; under rain MiniCPM-V 4.5 and Cosmos-Reason2 swap ranks between synthetic and real footage, and synthetic fine-tuning lifts real-world accuracy from 76.7 to 81.1" class="teaser teaser-light" width="480" height="300" loading="lazy">
                     <img src="images/paper/grape-bench.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">New</abbr>
                   </div>
@@ -1407,7 +1409,7 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/flashrobo-light.gif" alt="FlashRobo: a robot arm picks up a block while the VLM writes its chain of thought at over 1,000 tokens per second and acts at more than 1 Hz; about 14 times less thinking time than unaccelerated PEAR" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/flashrobo-light.gif" alt="FlashRobo: a robot arm turns the stove on and moves the moka pot onto it while reasoning tokens are generated before each action at over 1,000 tokens per second; shorter reasoning, multi-token prediction and megakernel decoding give about 14 times less thinking time than PEAR; 74.3% on LIBERO, 63.6% on LIBERO-Pro, 33.3% zero-shot on RoboLab-120" class="teaser teaser-light" width="480" height="300" loading="lazy">
                     <img src="images/paper/flashrobo.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">New</abbr>
                   </div>
