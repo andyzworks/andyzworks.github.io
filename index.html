@@ -12,7 +12,7 @@
     <link rel="icon" type="image/png" href="images/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,500;1,600&family=Ubuntu+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,500;1,600&family=JetBrains+Mono:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <script>
@@ -43,6 +43,13 @@
         --danger: #d33f32;
         --teaser-frame: #ded8e9;
         --teaser-bg: #f8fafc;
+        --glow-a: rgba(143, 124, 175, 0.20);
+        --glow-b: rgba(61, 223, 180, 0.10);
+        --grid-dot: rgba(47, 23, 79, 0.13);
+        --net: 96, 70, 150;
+        --card-bg: rgba(255, 255, 255, 0.72);
+        --term-bg: #1b1030;
+        --term-line: #3a2a55;
         --floating-bg: rgba(255, 255, 255, 0.9);
         --shadow: 0 6px 18px rgba(47, 23, 79, 0.14);
       }
@@ -62,6 +69,13 @@
         --danger: #ff8a80;
         --teaser-frame: #4a385f;
         --teaser-bg: #1b1228;
+        --glow-a: rgba(140, 100, 230, 0.22);
+        --glow-b: rgba(61, 223, 180, 0.09);
+        --grid-dot: rgba(215, 196, 255, 0.10);
+        --net: 190, 165, 255;
+        --card-bg: rgba(27, 18, 40, 0.66);
+        --term-bg: #0d0818;
+        --term-line: #352747;
         --floating-bg: rgba(18, 12, 29, 0.88);
         --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       }
@@ -72,6 +86,251 @@
 
       html {
         scroll-behavior: smooth;
+      }
+
+      .bg-fx {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+        background:
+          radial-gradient(60vw 46vh at 88% -6%, var(--glow-a), transparent 70%),
+          radial-gradient(52vw 44vh at -8% 104%, var(--glow-b), transparent 70%);
+      }
+
+      .bg-fx::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.4px);
+        background-size: 26px 26px;
+        -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 78%);
+        mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 78%);
+      }
+
+      .bg-fx canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .wrapper {
+        position: relative;
+        z-index: 1;
+      }
+
+      .mono,
+      .site-nav,
+      h2[data-cmd]::before {
+        font-family: "JetBrains Mono", "Ubuntu Mono", ui-monospace, monospace;
+      }
+
+      h2[data-cmd]::before {
+        content: "❯ " attr(data-cmd);
+        display: block;
+        margin-bottom: 1px;
+        color: var(--accent);
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+
+      /* Terminal card */
+      .term {
+        margin: 4px 0 16px;
+        border: 1px solid var(--term-line);
+        border-radius: 10px;
+        background: var(--term-bg);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        font-family: "JetBrains Mono", "Ubuntu Mono", ui-monospace, monospace;
+        font-size: 0.74rem;
+        line-height: 1.65;
+      }
+
+      .term-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border-bottom: 1px solid var(--term-line);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .term-bar span {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #f0606e;
+      }
+
+      .term-bar span:nth-child(2) { background: #f6c453; }
+      .term-bar span:nth-child(3) { background: #3ddfb4; }
+
+      .term-bar b {
+        margin-left: 8px;
+        color: #a79fc2;
+        font-size: 0.68rem;
+        font-weight: 400;
+      }
+
+      .term-body {
+        padding: 10px 14px 12px;
+        color: #e8e2ff;
+      }
+
+      .term .ps { color: #3ddfb4; }
+      .term .cmd { color: #ffffff; font-weight: 500; }
+      .term-out { color: #c9bfe6; padding-left: 1.25em; }
+
+      .term .caret {
+        display: inline-block;
+        width: 0.55em;
+        height: 1.05em;
+        margin-left: 3px;
+        vertical-align: -0.18em;
+        background: #3ddfb4;
+        animation: caret-blink 1.1s steps(1) infinite;
+      }
+
+      @keyframes caret-blink {
+        50% { opacity: 0; }
+      }
+
+      /* Research loop */
+      .loop {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 14px 0 8px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .stage {
+        position: relative;
+        padding: 12px 13px 11px;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .stage:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+
+      .stage:not(:last-child)::after {
+        content: "→";
+        position: absolute;
+        right: -12px;
+        top: 50%;
+        z-index: 1;
+        width: 12px;
+        color: var(--accent);
+        font-size: 0.8rem;
+        line-height: 1;
+        text-align: center;
+        transform: translateY(-50%);
+      }
+
+      .stage-id {
+        display: block;
+        color: var(--accent);
+        font-family: "JetBrains Mono", "Ubuntu Mono", ui-monospace, monospace;
+        font-size: 0.62rem;
+        font-weight: 500;
+      }
+
+      .stage h3 {
+        margin: 2px 0 8px;
+        color: var(--heading);
+        font-size: 1.12rem;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .stage dl {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 5px 8px;
+        margin: 0 0 9px;
+        align-items: baseline;
+      }
+
+      .stage dt {
+        color: var(--muted);
+        font-family: "JetBrains Mono", "Ubuntu Mono", ui-monospace, monospace;
+        font-size: 0.62rem;
+      }
+
+      .stage dd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+      }
+
+      .chip {
+        padding: 0 7px;
+        border: 1px solid var(--teaser-frame);
+        border-radius: 9px;
+        background: var(--soft);
+        color: var(--heading);
+        font-size: 0.82rem;
+        font-weight: 500;
+        line-height: 1.5;
+        white-space: nowrap;
+      }
+
+      .chip:hover {
+        border-color: var(--accent);
+        color: var(--link-hover);
+      }
+
+      .finding {
+        margin: 0;
+        padding-top: 8px;
+        border-top: 1px dashed var(--rule);
+        color: var(--text);
+        font-size: 0.9rem;
+        font-style: italic;
+        line-height: 1.3;
+      }
+
+      .loop-back {
+        margin: 0 0 12px;
+        padding: 5px 12px;
+        border: 1px dashed var(--teaser-frame);
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        text-align: center;
+      }
+
+      .loop-back span {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      @media (max-width: 860px) {
+        .loop {
+          grid-template-columns: 1fr;
+        }
+
+        .stage:not(:last-child)::after {
+          content: "↓";
+          right: auto;
+          left: 50%;
+          top: auto;
+          bottom: -13px;
+          transform: translateX(-50%);
+        }
       }
 
       body {
@@ -469,7 +728,7 @@
         gap: 0.35rem;
         margin-top: 0.5rem;
         text-align: left;
-        font-size: 1rem;
+        font-size: 0.78rem;
       }
 
       .site-nav a {
@@ -903,6 +1162,8 @@
       <i class="fa-solid fa-sun sun-icon" aria-hidden="true"></i>
     </button>
 
+    <div class="bg-fx" aria-hidden="true"><canvas id="bg-net"></canvas></div>
+
     <div class="wrapper">
       <header>
         <div class="avatar-wrap">
@@ -957,35 +1218,81 @@
         </div>
 
         <nav class="site-nav" aria-label="Section navigation">
-          <a href="#about-me">About</a>
-          <a href="#research-interests">Research</a>
-          <a href="#news">News</a>
-          <a href="#publications">Publications</a>
-          <a href="#experience">Experience</a>
-          <a href="#awards">Awards</a>
-          <a href="#education">Education</a>
-          <a href="./jianshu_cv.pdf">CV</a>
+          <a href="#about-me">about.md</a>
+          <a href="#research-interests">research.md</a>
+          <a href="#news">news.log</a>
+          <a href="#publications">papers.bib</a>
+          <a href="#experience">experience.yaml</a>
+          <a href="#awards">awards.json</a>
+          <a href="#education">education.yaml</a>
         </nav>
       </header>
 
       <main>
         <section id="about-me">
-          <h2>About Me</h2>
+          <h2 data-cmd="cat about.md">About Me</h2>
+          <div class="term" role="img" aria-label="Terminal window. whoami: Jianshu Zhang, CS Ph.D. student at Northwestern University. Research question: what does a VLM-based agent need in order to work in the real world. Next: streaming, see the world once and decide what to keep.">
+            <div class="term-bar"><span></span><span></span><span></span><b>jianshu@northwestern: ~ — zsh</b></div>
+            <div class="term-body" aria-hidden="true">
+              <div class="term-line"><span class="ps">❯</span> <span class="cmd" data-type>whoami</span></div>
+              <div class="term-out">Jianshu Zhang (张鉴殊) · CS Ph.D. student @ Northwestern University</div>
+              <div class="term-line"><span class="ps">❯</span> <span class="cmd" data-type>cat question.txt</span></div>
+              <div class="term-out">What does a VLM-based agent need in order to work in the real world?</div>
+              <div class="term-line"><span class="ps">❯</span> <span class="cmd" data-type>echo $NEXT</span></div>
+              <div class="term-out">streaming: see the world once, decide what to keep<span class="caret"></span></div>
+            </div>
+          </div>
           <p class="intro">
             Hi! I’m <strong>Jianshu Zhang (张鉴殊)</strong>, a second-year CS Ph.D. student at
-            <strong>Northwestern University</strong>. My research focuses on building multimodal and
-            agentic AI systems that are truly ready to understand, reason about, and act in the
-            interactive and physical world. Feel free to reach out if you’d like to chat.
+            <strong>Northwestern University</strong>, advised by Prof. Han Liu. I build and evaluate
+            multimodal agents that understand, reason about, and act in the interactive and physical
+            world. Feel free to reach out if you’d like to chat.
           </p>
         </section>
 
         <section id="research-interests">
-          <h2>Research Interests</h2>
-          <p>I study how agents can truly step into the real world, with a focus on <strong>grounding and understanding</strong> (perception, spatial capabilities, and safety boundaries), <strong>contextual reasoning</strong>, and <strong>continual learning and evolution</strong>.</p>
+          <h2 data-cmd="cat research.md">Research</h2>
+          <p>One question drives my work: <strong>what does a VLM-based agent need in order to work in the real world?</strong> My answer has three parts, and they form a closed loop.</p>
+
+          <ol class="loop">
+            <li class="stage">
+              <span class="stage-id">01 · meet_the_world</span>
+              <h3>Understand the world</h3>
+              <dl>
+                <dt>see</dt><dd><a class="chip" href="https://arxiv.org/abs/2406.07502" target="_blank" rel="noopener noreferrer">Image Textualization</a></dd>
+                <dt>measure</dt><dd><a class="chip" href="https://arxiv.org/pdf/2605.23898" target="_blank" rel="noopener noreferrer">SpaceNum</a></dd>
+                <dt>model</dt><dd><a class="chip" href="https://arxiv.org/abs/2506.21458" target="_blank" rel="noopener noreferrer">MindCube</a></dd>
+              </dl>
+              <p class="finding">The model has the pixels, but it does not have the structure.</p>
+            </li>
+            <li class="stage">
+              <span class="stage-id">02 · face_a_situation</span>
+              <h3>Use the context</h3>
+              <dl>
+                <dt>given</dt><dd><a class="chip" href="https://arxiv.org/abs/2410.07113" target="_blank" rel="noopener noreferrer">PVIT</a></dd>
+                <dt>scattered</dt><dd><a class="chip" href="https://arxiv.org/abs/2502.12084" target="_blank" rel="noopener noreferrer">VLM2-Bench</a></dd>
+                <dt>temporal</dt><dd><a class="chip" href="https://arxiv.org/pdf/2601.15224" target="_blank" rel="noopener noreferrer">ProgressLM</a></dd>
+                <dt>missing</dt><dd><a class="chip" href="https://andyzworks.github.io/progresscompass/" target="_blank" rel="noopener noreferrer">ProgressCompass</a></dd>
+              </dl>
+              <p class="finding">With the right context, the same model does much better.</p>
+            </li>
+            <li class="stage">
+              <span class="stage-id">03 · learn_from_experience</span>
+              <h3>Improve from experience</h3>
+              <dl>
+                <dt>remember</dt><dd><a class="chip" href="https://arxiv.org/abs/2402.01348" target="_blank" rel="noopener noreferrer">CORE</a> <a class="chip" href="https://scholar.google.com/scholar?cluster=16443504121916289833&amp;hl=en&amp;oi=scholarr" target="_blank" rel="noopener noreferrer">CAN</a></dd>
+                <dt>abstract</dt><dd><a class="chip" href="https://arxiv.org/abs/2609.36691" target="_blank" rel="noopener noreferrer">Video2Skill</a></dd>
+                <dt>improve</dt><dd><a class="chip" href="https://arxiv.org/abs/2611.30011" target="_blank" rel="noopener noreferrer">MORSE</a></dd>
+              </dl>
+              <p class="finding">An agent can improve its own memory the way a researcher would.</p>
+            </li>
+          </ol>
+          <p class="loop-back"><span aria-hidden="true">↻</span> What the agent learns changes how it meets the next world.</p>
+          <p><strong>Next: streaming.</strong> An agent sees the world once and has to decide what to keep. Streaming video understanding and screen-stream agents are where I want to work next.</p>
         </section>
 
         <section id="news">
-          <h2>News</h2>
+          <h2 data-cmd="tail news.log">News</h2>
           <ul class="news-list">
             <li><strong>[Dec 2026]</strong> <strong><a href="https://xiyuanyang45.github.io/FlashRobo/" target="_blank" rel="noopener noreferrer">FlashRobo</a></strong> was released, a technical report on running an open VLM as a robot policy with full chains of thought at more than 1 Hz.</li>
             <li><strong>[Nov 2026]</strong> <strong><a href="https://arxiv.org/abs/2611.30011" target="_blank" rel="noopener noreferrer">MORSE</a></strong> was released, an auto-research framework that reads papers, model cards, and code to redesign the memory of streaming video systems.</li>
@@ -1027,7 +1334,7 @@
         </section>
 
         <section id="publications">
-          <h2>Publications</h2>
+          <h2 data-cmd="cat papers.bib">Publications</h2>
           <div class="year-index" aria-label="Publication years">
             <a href="#year-2026">2026 (14)</a>
             <a href="#year-2025">2025 (7)</a>
@@ -1543,7 +1850,7 @@
         </section>
 
         <section id="experience">
-          <h2>Experience</h2>
+          <h2 data-cmd="cat experience.yaml">Experience</h2>
           <ul class="timeline">
             <li>
               <span class="when">Feb 2025 – May 2025</span>
@@ -1564,7 +1871,7 @@
         </section>
 
         <section id="awards">
-          <h2>Awards</h2>
+          <h2 data-cmd="cat awards.json">Awards</h2>
           <ul class="compact-list">
             <li><strong>McCormick School of Engineering Fellowship</strong> (~46K USD)</li>
             <li><strong>National Scholarship</strong></li>
@@ -1576,7 +1883,7 @@
         </section>
 
         <section id="education">
-          <h2>Education</h2>
+          <h2 data-cmd="cat education.yaml">Education</h2>
           <ul class="timeline">
             <li>
               <span class="when">2025 – 2030</span>
@@ -1602,7 +1909,7 @@
             <span><b id="vercount_value_site_pv">–</b> page views</span>
           </div>
           <div class="footer-meta">
-            <small>© 2026 Jianshu Zhang · Last updated Dec 2026</small>
+            <small class="mono">// © 2026 Jianshu Zhang · last commit: Dec 2026 · exit 0</small>
             <small>Inspired by the Minimal Light academic homepage style.</small>
           </div>
         </footer>
@@ -1653,6 +1960,101 @@
 
         sections.forEach((section) => observer.observe(section));
       }
+
+      // Terminal card: type the commands once, in order.
+      (() => {
+        const cmds = Array.from(document.querySelectorAll(".term [data-type]"));
+        if (!cmds.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const outs = cmds.map((cmd) => cmd.parentElement.nextElementSibling);
+        const texts = cmds.map((cmd) => cmd.textContent);
+        cmds.forEach((cmd, i) => {
+          cmd.textContent = "";
+          cmd.parentElement.style.visibility = i ? "hidden" : "visible";
+          outs[i].style.visibility = "hidden";
+        });
+        const run = (i) => {
+          if (i >= cmds.length) return;
+          cmds[i].parentElement.style.visibility = "visible";
+          let n = 0;
+          const timer = setInterval(() => {
+            cmds[i].textContent = texts[i].slice(0, ++n);
+            if (n >= texts[i].length) {
+              clearInterval(timer);
+              setTimeout(() => {
+                outs[i].style.visibility = "visible";
+                setTimeout(() => run(i + 1), 320);
+              }, 220);
+            }
+          }, 55);
+        };
+        setTimeout(() => run(0), 500);
+      })();
+
+      // Background: slowly drifting node network that reacts to the pointer.
+      (() => {
+        const canvas = document.getElementById("bg-net");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const LINK = 150;
+        let w = 0, h = 0, nodes = [], rgb = "96, 70, 150", raf = 0;
+        const pointer = { x: -9999, y: -9999 };
+
+        const readColor = () => {
+          rgb = getComputedStyle(document.documentElement).getPropertyValue("--net").trim() || rgb;
+        };
+
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth; h = window.innerHeight;
+          canvas.width = w * dpr; canvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const count = Math.max(24, Math.min(90, Math.round((w * h) / 11500)));
+          nodes = Array.from({ length: count }, () => ({
+            x: Math.random() * w, y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+            r: 1 + Math.random() * 1.4,
+          }));
+        };
+
+        const draw = () => {
+          ctx.clearRect(0, 0, w, h);
+          for (const n of nodes) {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < -20) n.x = w + 20; else if (n.x > w + 20) n.x = -20;
+            if (n.y < -20) n.y = h + 20; else if (n.y > h + 20) n.y = -20;
+          }
+          ctx.lineWidth = 1;
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d < LINK) {
+                ctx.strokeStyle = `rgba(${rgb}, ${0.22 * (1 - d / LINK)})`;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+              }
+            }
+            const dp = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+            if (dp < 170) {
+              ctx.strokeStyle = `rgba(${rgb}, ${0.34 * (1 - dp / 170)})`;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+            }
+            ctx.fillStyle = `rgba(${rgb}, 0.38)`;
+            ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+          }
+          if (!reduceMotion && !document.hidden) raf = requestAnimationFrame(draw);
+        };
+
+        const restart = () => { cancelAnimationFrame(raf); draw(); };
+        window.addEventListener("resize", () => { resize(); restart(); });
+        window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+        document.addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) restart(); });
+        new MutationObserver(() => { readColor(); if (reduceMotion) restart(); })
+          .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        readColor(); resize(); draw();
+      })();
 
       // Golden retriever: runs laps around the portrait, sits on the upper arc, answers clicks.
       (() => {
