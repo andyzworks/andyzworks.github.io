@@ -41,7 +41,6 @@
         --soft: #f7f5fa;
         --accent: #8f7caf;
         --danger: #d33f32;
-        --image-bg: #ffffff;
         --teaser-frame: #ded8e9;
         --teaser-bg: #f8fafc;
         --floating-bg: rgba(255, 255, 255, 0.9);
@@ -61,7 +60,6 @@
         --soft: #21162f;
         --accent: #9f8bc4;
         --danger: #ff8a80;
-        --image-bg: #ffffff;
         --teaser-frame: #4a385f;
         --teaser-bg: #1b1228;
         --floating-bg: rgba(18, 12, 29, 0.88);
@@ -168,11 +166,19 @@
         -webkit-font-smoothing: subpixel-antialiased;
       }
 
-      .avatar {
+      .avatar-wrap {
+        position: relative;
         display: inline-block;
         width: 145px;
         height: 145px;
         margin: 0 auto 18px;
+        --pet-r: 71px;
+      }
+
+      .avatar {
+        display: block;
+        width: 100%;
+        height: 100%;
         border-radius: 50%;
         overflow: hidden;
         box-shadow: var(--shadow);
@@ -183,6 +189,167 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+      }
+
+      /* Golden retriever that runs around the portrait */
+      .pet {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 2;
+        width: 54px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        transform-origin: 0 0;
+        transform: rotate(var(--pet-a, 38deg)) translate(-50%, calc(-100% - var(--pet-r)));
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .pet:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 8px;
+      }
+
+      .pet-flip,
+      .pet-hop {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .pet.rev .pet-flip {
+        transform: scaleX(-1);
+      }
+
+      .pet svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        filter: drop-shadow(0 1px 1.5px rgba(40, 20, 0, 0.28));
+      }
+
+      .pet .leg,
+      .pet .pet-tail,
+      .pet .pet-head,
+      .pet .pet-torso {
+        transform-box: fill-box;
+      }
+
+      .pet .leg {
+        transform-origin: 50% 12%;
+      }
+
+      .pet .pet-tail {
+        transform-origin: 85% 90%;
+        animation: pet-wag 0.5s ease-in-out infinite alternate;
+      }
+
+      .pet .pet-head {
+        transform-origin: 20% 80%;
+      }
+
+      .pet .pet-tongue {
+        opacity: 0;
+      }
+
+      .pet.run .leg-a {
+        animation: pet-leg 0.34s linear infinite;
+      }
+
+      .pet.run .leg-b {
+        animation: pet-leg 0.34s linear infinite;
+        animation-delay: -0.17s;
+      }
+
+      .pet.run .pet-hop {
+        animation: pet-bob 0.34s ease-in-out infinite;
+      }
+
+      .pet.run .pet-tongue,
+      .pet.sit .pet-tongue {
+        opacity: 1;
+      }
+
+      .pet.sit .pet-torso {
+        transform-origin: 30% 100%;
+        transform: rotate(-20deg) translateY(2px);
+      }
+
+      .pet.sit .leg-back {
+        transform: translateY(4px) rotate(78deg) scaleY(0.62);
+      }
+
+      .pet.sit .leg-front {
+        transform: translate(-3px, -1px) rotate(-6deg);
+      }
+
+      .pet.sit .pet-head {
+        transform: rotate(16deg);
+      }
+
+      .pet.sit .pet-tail {
+        animation-duration: 0.16s;
+      }
+
+      .pet.woof .pet-hop {
+        animation: pet-jump 0.5s ease-out;
+      }
+
+      .pet-bubble {
+        position: absolute;
+        z-index: 3;
+        padding: 1px 8px 2px;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--heading);
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.7);
+        transition: opacity 0.15s ease, transform 0.15s ease;
+      }
+
+      .pet-bubble.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      @keyframes pet-leg {
+        0% { transform: rotate(30deg); }
+        50% { transform: rotate(-30deg); }
+        100% { transform: rotate(30deg); }
+      }
+
+      @keyframes pet-bob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-2px); }
+      }
+
+      @keyframes pet-wag {
+        from { transform: rotate(-12deg); }
+        to { transform: rotate(16deg); }
+      }
+
+      @keyframes pet-jump {
+        0%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-9px); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pet *,
+        .pet {
+          animation: none !important;
+        }
       }
 
       .name {
@@ -446,8 +613,58 @@
       }
 
       .teaser {
-        background: var(--image-bg);
-        object-fit: contain;
+        height: auto;
+        border: 1px solid var(--teaser-frame);
+        background: var(--teaser-bg);
+        object-fit: cover;
+      }
+
+      .teaser-dark,
+      :root[data-theme="dark"] .teaser-light {
+        display: none;
+      }
+
+      :root[data-theme="dark"] .teaser-dark {
+        display: block;
+      }
+
+      .pub-legend {
+        margin: -4px 0 10px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .pub-legend span {
+        color: var(--strong);
+        font-weight: 600;
+      }
+
+      .timeline {
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .timeline li {
+        display: grid;
+        grid-template-columns: 9.2em minmax(0, 1fr);
+        gap: 0 14px;
+        margin-bottom: 0.55rem;
+      }
+
+      .timeline .when {
+        color: var(--muted);
+        font-family: "Ubuntu Mono", ui-monospace, monospace;
+        font-size: 0.8rem;
+        line-height: 1.9;
+        white-space: nowrap;
+      }
+
+      .timeline .what small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.35;
       }
 
       .teaser-placeholder {
@@ -477,6 +694,10 @@
         line-height: 1.1;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         white-space: nowrap;
+      }
+
+      :root[data-theme="dark"] .badge {
+        color: #1b1228;
       }
 
       .pub-content {
@@ -553,6 +774,41 @@
         font-size: 0.86rem;
       }
 
+      .visitors {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+
+      .visitors.ready {
+        display: flex;
+      }
+
+      .visitors i {
+        color: var(--accent);
+      }
+
+      .visitors b {
+        color: var(--heading);
+        font-family: "Ubuntu Mono", ui-monospace, monospace;
+        font-weight: 400;
+      }
+
+      .visitors .sep {
+        color: var(--rule);
+      }
+
+      .footer-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 2px 16px;
+      }
+
       @media (max-width: 960px) {
         body {
           padding: 15px;
@@ -585,9 +841,11 @@
           padding: 20px 0;
         }
 
-        .avatar {
+        .avatar-wrap {
           width: 118px;
           height: 118px;
+          margin-top: 26px;
+          --pet-r: 58px;
         }
       }
 
@@ -626,6 +884,10 @@
           text-align: left;
         }
 
+        .timeline li {
+          display: block;
+        }
+
         .year-index a {
           flex: 1 1 auto;
           min-width: 90px;
@@ -643,9 +905,35 @@
 
     <div class="wrapper">
       <header>
-        <a class="avatar" href="#about-me" aria-label="Jianshu Zhang homepage">
-          <img src="images/hawaii.jpg" alt="Portrait of Jianshu Zhang">
-        </a>
+        <div class="avatar-wrap">
+          <a class="avatar" href="#about-me" aria-label="Jianshu Zhang homepage">
+            <img src="images/hawaii.jpg" alt="Portrait of Jianshu Zhang">
+          </a>
+          <button class="pet sit" type="button" aria-label="Golden retriever. Click to say hi.">
+            <span class="pet-flip"><span class="pet-hop">
+              <svg viewBox="0 0 60 44" aria-hidden="true" focusable="false">
+                <rect class="leg leg-a leg-back" x="13.5" y="25" width="5" height="16" rx="2.5" fill="#c7832a"/>
+                <rect class="leg leg-b leg-front" x="36" y="25" width="5" height="16" rx="2.5" fill="#c7832a"/>
+                <g class="pet-torso">
+                  <path class="pet-tail" d="M13 21C6 19 2 12 4 4c4 3 9 8 13 13z" fill="#f0b245"/>
+                  <ellipse cx="27" cy="23" rx="17" ry="9.5" fill="#e9a63a"/>
+                  <ellipse cx="33" cy="27.5" rx="10" ry="4.6" fill="#f7cf7d"/>
+                  <g class="pet-head">
+                    <circle cx="45" cy="14" r="9.2" fill="#e9a63a"/>
+                    <path class="pet-tongue" d="M50.5 20.5c.4 4 3.4 4.6 4.6 1.2z" fill="#f28a9b"/>
+                    <ellipse cx="52.6" cy="17.2" rx="6.4" ry="4.6" fill="#f7cf7d"/>
+                    <circle cx="57.6" cy="15.2" r="2.1" fill="#3a2a1a"/>
+                    <circle cx="48" cy="11.6" r="1.6" fill="#3a2a1a"/>
+                    <path d="M40 6.5c-4.6 1.2-6 9.5-3 15.5 4.4-1 6.8-8.4 5.6-13.6z" fill="#c7832a"/>
+                  </g>
+                </g>
+                <rect class="leg leg-b leg-back" x="18" y="25" width="5.6" height="17" rx="2.8" fill="#e9a63a"/>
+                <rect class="leg leg-a leg-front" x="39.5" y="25" width="5.6" height="17" rx="2.8" fill="#e9a63a"/>
+              </svg>
+            </span></span>
+          </button>
+          <span class="pet-bubble" aria-hidden="true">Woof!</span>
+        </div>
 
         <h1 class="name">
           <span class="en">Jianshu Zhang</span>
@@ -673,6 +961,7 @@
           <a href="#research-interests">Research</a>
           <a href="#news">News</a>
           <a href="#publications">Publications</a>
+          <a href="#experience">Experience</a>
           <a href="#awards">Awards</a>
           <a href="#education">Education</a>
           <a href="./jianshu_cv.pdf">CV</a>
@@ -698,20 +987,23 @@
         <section id="news">
           <h2>News</h2>
           <ul class="news-list">
+            <li><strong>[Dec 2026]</strong> <strong><a href="https://xiyuanyang45.github.io/FlashRobo/" target="_blank" rel="noopener noreferrer">FlashRobo</a></strong> was released, a technical report on running an open VLM as a robot policy with full chains of thought at more than 1 Hz.</li>
+            <li><strong>[Nov 2026]</strong> <strong><a href="https://arxiv.org/abs/2611.30011" target="_blank" rel="noopener noreferrer">MORSE</a></strong> was released, an auto-research framework that reads papers, model cards, and code to redesign the memory of streaming video systems.</li>
+            <li><strong>[Nov 2026]</strong> <strong><a href="https://arxiv.org/abs/2611.31765" target="_blank" rel="noopener noreferrer">Dreamcatcher</a></strong> and <strong><a href="https://arxiv.org/abs/2611.33020" target="_blank" rel="noopener noreferrer">GRAPE-Bench</a></strong> were released, on world-model-driven streaming memory and on video reasoning under visual degradation.</li>
             <li><strong>[Sep 2026]</strong> <strong><a href="https://andyzworks.github.io/progresscompass/" target="_blank" rel="noopener noreferrer">ProgressCompass</a></strong> was released, showing that embodied progress reward models are not blind but lost without the right context, and supplying that context with an agentic loop.</li>
             <li><strong>[Sep 2026]</strong> <strong><a href="https://arxiv.org/pdf/2609.36691" target="_blank" rel="noopener noreferrer">Video2Skill</a></strong> was released, asking whether VLMs can turn streaming visual experience into a persistent library of reusable embodied skills.</li>
             <li><strong>[Jul 2026]</strong> <strong><a href="https://arxiv.org/pdf/2607.21655" target="_blank" rel="noopener noreferrer">Progress Reward Modeling for Robotic Learning</a></strong> was released, providing a comprehensive survey of progress reward modeling for robotic learning.</li>
             <li><strong>[Jul 2026]</strong> I received the <strong class="highlight-red">Outstanding Reviewer Award</strong> at <strong>ACL 2026</strong>.</li>
             <li><strong>[May 2026]</strong> <strong><a href="https://arxiv.org/pdf/2605.23898" target="_blank" rel="noopener noreferrer">SpaceNum</a></strong> was released, revisiting spatial-numerical understanding in VLMs.</li>
-            <li><strong>[May 2026]</strong> <strong><a href="https://arxiv.org/pdf/2601.15224" target="_blank" rel="noopener noreferrer">ProgressLM</a></strong> was selected as <span class="highlight-red">Oral</span> in ACL 2026.</li>
-            <li><strong>[May 2026]</strong> I was selected as a <strong class="highlight-red">Silver Reviewer</strong> in ICML 2026.</li>
-            <li><strong>[Apr 2026]</strong> <strong><a href="https://arxiv.org/pdf/2510.01586" target="_blank" rel="noopener noreferrer">AdvEvo-MARL</a></strong> was accepted to <strong>ICML 2026</strong>.</li>
-            <li><strong>[Apr 2026]</strong> <strong><a href="https://arxiv.org/pdf/2601.15224" target="_blank" rel="noopener noreferrer">ProgressLM</a></strong> and <strong><a href="https://arxiv.org/pdf/2510.14438" target="_blank" rel="noopener noreferrer">COREWeaver</a></strong> were accepted to <strong>ACL 2026 (Main)</strong>.</li>
           </ul>
 
           <details class="news-more">
             <summary>Show more</summary>
             <ul>
+              <li><strong>[May 2026]</strong> <strong><a href="https://arxiv.org/pdf/2601.15224" target="_blank" rel="noopener noreferrer">ProgressLM</a></strong> was selected as <span class="highlight-red">Oral</span> in ACL 2026.</li>
+              <li><strong>[May 2026]</strong> I was selected as a <strong class="highlight-red">Silver Reviewer</strong> in ICML 2026.</li>
+              <li><strong>[Apr 2026]</strong> <strong><a href="https://arxiv.org/pdf/2510.01586" target="_blank" rel="noopener noreferrer">AdvEvo-MARL</a></strong> was accepted to <strong>ICML 2026</strong>.</li>
+              <li><strong>[Apr 2026]</strong> <strong><a href="https://arxiv.org/pdf/2601.15224" target="_blank" rel="noopener noreferrer">ProgressLM</a></strong> and <strong><a href="https://arxiv.org/pdf/2510.14438" target="_blank" rel="noopener noreferrer">COREWeaver</a></strong> were accepted to <strong>ACL 2026 (Main)</strong>.</li>
               <li><strong>[Jan 2026]</strong> <strong><a href="https://arxiv.org/pdf/2506.21458" target="_blank" rel="noopener noreferrer">MindCube</a></strong> was accepted to <strong>ICLR 2026</strong>.</li>
               <li><strong>[Jan 2026]</strong> <strong><a href="https://arxiv.org/pdf/2601.15224" target="_blank" rel="noopener noreferrer">ProgressLM</a></strong> was released, probing how well VLMs reason in progress.</li>
               <li><strong>[Sep 2025]</strong> Honored to receive <strong class="highlight-red">McCormick School of Engineering Fellowship</strong> from Northwestern University.</li>
@@ -737,10 +1029,12 @@
         <section id="publications">
           <h2>Publications</h2>
           <div class="year-index" aria-label="Publication years">
-            <a href="#year-2026">2026 (10)</a>
+            <a href="#year-2026">2026 (14)</a>
             <a href="#year-2025">2025 (7)</a>
             <a href="#year-2024">2024 (5)</a>
           </div>
+
+          <p class="pub-legend"><span>*</span> equal contribution &nbsp;·&nbsp; <strong>bold</strong> marks my name &nbsp;·&nbsp; teasers follow the light / dark theme</p>
 
           <div class="publications">
             <h3 class="year" id="year-2026">2026</h3>
@@ -749,8 +1043,87 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/progresscompass.gif" alt="ProgressCompass: a robot episode plays with the step instruction supplied as context, while the frozen PRM drifts and ProgressCompass follows the true progress" class="teaser" loading="lazy">
+                    <img src="images/paper/morse-light.gif" alt="MORSE: an agent groups failure traces by cause, searches papers, model cards and code, then revises the memory harness of a frozen video model; 75.1% on OVO-Bench, 3.1 points above the next-best harness" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/morse.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">New</abbr>
+                  </div>
+                  <div class="pub-content">
+                    <div class="publication-title"><a href="https://arxiv.org/abs/2611.30011" target="_blank" rel="noopener noreferrer">MORSE: Optimizing Streaming Memory Design via Open-World Auto-Research</a></div>
+                    <div class="publication-authors">Ce Zhang*, <strong>Jianshu Zhang*</strong>, Jinxi He, Xiyuan Yang, Pan Wang, Han Liu, Katia Sycara, Yaqi Xie</div>
+                    <div class="publication-venue">arXiv preprint arXiv:2611.30011</div>
+                    <div class="links">
+                      <a class="btn" href="https://arxiv.org/abs/2611.30011" target="_blank" rel="noopener noreferrer">Paper</a>
+                      <a class="btn" href="https://arxiv.org/pdf/2611.30011" target="_blank" rel="noopener noreferrer">PDF</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <li>
+                <div class="pub-row">
+                  <div class="abbr">
+                    <img src="images/paper/dreamcatcher-light.gif" alt="Dreamcatcher: frames with high world-model prediction error are kept in memory, and an evidence gate admits stored segments at query time; 78.9% on OVO-Bench with over 80% fewer input tokens" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/dreamcatcher.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
+                    <abbr class="badge">New</abbr>
+                  </div>
+                  <div class="pub-content">
+                    <div class="publication-title"><a href="https://arxiv.org/abs/2611.31765" target="_blank" rel="noopener noreferrer">Dreamcatcher: Remembering What Surprises a World Model in Video Streams</a></div>
+                    <div class="publication-authors">Jinxi He, Ce Zhang, Wenhe Liu, <strong>Jianshu Zhang</strong>, Katia P. Sycara, Yaqi Xie</div>
+                    <div class="publication-venue">arXiv preprint arXiv:2611.31765</div>
+                    <div class="links">
+                      <a class="btn" href="https://arxiv.org/abs/2611.31765" target="_blank" rel="noopener noreferrer">Paper</a>
+                      <a class="btn" href="https://arxiv.org/pdf/2611.31765" target="_blank" rel="noopener noreferrer">PDF</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <li>
+                <div class="pub-row">
+                  <div class="abbr">
+                    <img src="images/paper/grape-bench-light.gif" alt="GRAPE-Bench: a driving video is corrupted by fog, rain, night, snow and motion blur while a model answers a question; model rankings change between synthetic and real footage, and synthetic fine-tuning lifts real-world accuracy from 76.7% to 81.1%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/grape-bench.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
+                    <abbr class="badge">New</abbr>
+                  </div>
+                  <div class="pub-content">
+                    <div class="publication-title"><a href="https://arxiv.org/abs/2611.33020" target="_blank" rel="noopener noreferrer">GRAPE-Bench: When Vision Degrades, Does Video Reasoning Hold?</a></div>
+                    <div class="publication-authors">Ce Zhang, Junyi He, Tianshi Ming, Jinxi He, <strong>Jianshu Zhang</strong>, Xiyuan Yang, Jianuo Zhu, Yicheng Tao, Xiyu Luo, Minghao Fu, Jiahui Zhu, Kehan Guo, Yunzhong Xiao, Jingyang Lin, Wei Chow, Lingdong Kong, Katia Sycara, Yaqi Xie</div>
+                    <div class="publication-venue">arXiv preprint arXiv:2611.33020</div>
+                    <div class="links">
+                      <a class="btn" href="https://arxiv.org/abs/2611.33020" target="_blank" rel="noopener noreferrer">Paper</a>
+                      <a class="btn" href="https://arxiv.org/pdf/2611.33020" target="_blank" rel="noopener noreferrer">PDF</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <li>
+                <div class="pub-row">
+                  <div class="abbr">
+                    <img src="images/paper/flashrobo-light.gif" alt="FlashRobo: a robot arm picks up a block while the VLM writes its chain of thought at over 1,000 tokens per second and acts at more than 1 Hz; about 14 times less thinking time than unaccelerated PEAR" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/flashrobo.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
+                    <abbr class="badge">New</abbr>
+                  </div>
+                  <div class="pub-content">
+                    <div class="publication-title"><a href="https://xiyuanyang45.github.io/FlashRobo/" target="_blank" rel="noopener noreferrer">FlashRobo: Your VLM is a Robot Policy via Real-Time Reasoning</a></div>
+                    <div class="publication-authors">Xiyuan Yang*, Lingjie Chen*, Pinxin Liu, Shentao Yang, Tianxin Wei, Chenyue Li, Xuying Ning, Yuejia Li, Jing Lyu, <strong>Jianshu Zhang</strong>, Bingxuan Li, Rui Pan, Hanghang Tong, Jingrui He, Zhenyu Liao</div>
+                    <div class="publication-venue">Technical report, 2026</div>
+                    <div class="links">
+                      <a class="btn" href="https://xiyuanyang45.github.io/FlashRobo/paper/FlashRobo.pdf" target="_blank" rel="noopener noreferrer">PDF</a>
+                      <a class="btn" href="https://xiyuanyang45.github.io/FlashRobo/" target="_blank" rel="noopener noreferrer">Project Page</a>
+                      <a class="btn" href="https://github.com/xiyuanyang45/FlashRobo" target="_blank" rel="noopener noreferrer">Code</a>
+                      <a class="btn" href="https://huggingface.co/collections/DCTR/flashrobo-6b1224b4b49760f678db3fc1" target="_blank" rel="noopener noreferrer">Models</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <li>
+                <div class="pub-row">
+                  <div class="abbr">
+                    <img src="images/paper/progresscompass-light.gif" alt="ProgressCompass: a robot episode plays with the step instruction supplied as context, while the frozen PRM drifts and ProgressCompass follows the true progress" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/progresscompass.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
+                    <abbr class="badge">arXiv</abbr>
                   </div>
                   <div class="pub-content">
                     <div class="publication-title"><a href="https://andyzworks.github.io/progresscompass/" target="_blank" rel="noopener noreferrer">ProgressCompass: Embodied Progress Reward Models Are Lost Without the Right Context</a></div>
@@ -769,8 +1142,9 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/video2skill.gif" alt="Video2Skill: videos stream in, events reuse known skills or create new ones in a persistent skill library" class="teaser" loading="lazy">
-                    <abbr class="badge">New</abbr>
+                    <img src="images/paper/video2skill-light.gif" alt="Video2Skill: videos stream in, events reuse known skills or create new ones in a persistent skill library" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/video2skill.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
+                    <abbr class="badge">arXiv</abbr>
                   </div>
                   <div class="pub-content">
                     <div class="publication-title"><a href="https://arxiv.org/abs/2609.36691" target="_blank" rel="noopener noreferrer">Video2Skill: From Streaming Experience to Reusable Embodied Skills</a></div>
@@ -790,8 +1164,9 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/progress-reward.gif" alt="Progress Reward Modeling survey: a sparse success signal only fires at the end while a progress reward gives feedback every step; progress models can output a score, a delta, a ranking, or reward code" class="teaser" loading="lazy">
-                    <abbr class="badge">New</abbr>
+                    <img src="images/paper/progress-reward-light.gif" alt="Progress Reward Modeling survey: a sparse success signal only fires at the end while a progress reward gives feedback every step; progress models can output a score, a delta, a ranking, or reward code" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/progress-reward.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
+                    <abbr class="badge">arXiv</abbr>
                   </div>
                   <div class="pub-content">
                     <div class="publication-title"><a href="https://arxiv.org/abs/2607.21655" target="_blank" rel="noopener noreferrer">Progress Reward Modeling for Robotic Learning: A Comprehensive Survey</a></div>
@@ -809,13 +1184,14 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/spacenum.gif" alt="SpaceNum: a VLM guesses rotation angles and object coordinates like a roulette wheel; across 18 VLMs the best averages 39.8% vs 30.0% random guess" class="teaser" loading="lazy">
-                    <abbr class="badge">New</abbr>
+                    <img src="images/paper/spacenum-light.gif" alt="SpaceNum: a VLM guesses rotation angles and object coordinates like a roulette wheel; across 18 VLMs the best averages 39.8% vs 30.0% random guess" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/spacenum.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
+                    <abbr class="badge">arXiv</abbr>
                   </div>
                   <div class="pub-content">
                     <div class="publication-title"><a href="https://arxiv.org/pdf/2605.23898" target="_blank" rel="noopener noreferrer">SpaceNum: Revisiting Spatial Numerical Understanding in VLMs</a></div>
                     <div class="publication-authors"><strong>Jianshu Zhang*</strong>, Yijiang Li*, Huifeixin Chen, Haoran Lu, Letian Xue, Bingyang Wang, Han Liu</div>
-                    <div class="publication-venue">New Released</div>
+                    <div class="publication-venue">arXiv preprint arXiv:2605.23898</div>
                     <div class="links">
                       <a class="btn" href="https://arxiv.org/pdf/2605.23898" target="_blank" rel="noopener noreferrer">PDF</a>
                       <a class="btn" href="https://andyzworks.github.io/SpaceNum-Home/" target="_blank" rel="noopener noreferrer">Project Page</a>
@@ -827,7 +1203,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/progresslm.gif" alt="ProgressLM: a VLM retrieves the matching demo frame (40%), then mentally simulates the remaining change to estimate 46% progress, instead of a direct guess of about 70%" class="teaser" loading="lazy">
+                    <img src="images/paper/progresslm-light.gif" alt="ProgressLM: a VLM retrieves the matching demo frame (40%), then mentally simulates the remaining change to estimate 46% progress, instead of a direct guess of about 70%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/progresslm.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ACL</abbr>
                   </div>
                   <div class="pub-content">
@@ -845,7 +1222,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/mindcube.gif" alt="MindCube: four limited views fill a cognitive map, the model reasons over it to find unseen objects, and map-then-reason training lifts accuracy from 37.8% to 61.3%" class="teaser" loading="lazy">
+                    <img src="images/paper/mindcube-light.gif" alt="MindCube: four limited views fill a cognitive map, the model reasons over it to find unseen objects, and map-then-reason training lifts accuracy from 37.8% to 61.3%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/mindcube.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ICLR</abbr>
                   </div>
                   <div class="pub-content">
@@ -862,7 +1240,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/coreweaver.gif" alt="Explore to Evolve: an agent explores web pages, files and charts for evidence, then evolves an aggregation program into a verifiable research question" class="teaser" loading="lazy">
+                    <img src="images/paper/coreweaver-light.gif" alt="Explore to Evolve: an agent explores web pages, files and charts for evidence, then evolves an aggregation program into a verifiable research question" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/coreweaver.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ACL</abbr>
                   </div>
                   <div class="pub-content">
@@ -879,7 +1258,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/advevo-marl.gif" alt="AdvEvo-MARL: attacker and defender agents co-evolve over rounds until defenders block evolving jailbreak attempts, cutting worst-case attack success from 38% (baselines) to 18%" class="teaser" loading="lazy">
+                    <img src="images/paper/advevo-marl-light.gif" alt="AdvEvo-MARL: attacker and defender agents co-evolve over rounds until defenders block evolving jailbreak attempts, cutting worst-case attack success from 38% (baselines) to 18%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/advevo-marl.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ICML</abbr>
                   </div>
                   <div class="pub-content">
@@ -897,7 +1277,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/magicsim.gif" alt="MagicSim: language commands flow through Command, Skill, Planner, Robot and Record as a humanoid grasps, pours and hands over a cup, then one batched runtime serves RL benchmarks, data collection and VLM agents" class="teaser" loading="lazy">
+                    <img src="images/paper/magicsim-light.gif" alt="MagicSim: language commands flow through Command, Skill, Planner, Robot and Record as a humanoid grasps, pours and hands over a cup, then one batched runtime serves RL benchmarks, data collection and VLM agents" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/magicsim.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">arXiv</abbr>
                   </div>
                   <div class="pub-content">
@@ -915,7 +1296,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/phys4d.gif" alt="Phys4D: for the same prompt, base Wan2.2 makes a rolling ball grow and split while Phys4D keeps one ball on a smooth path, with consistent depth, motion and 4D trajectories; Physics-IQ rises from 21.3 to 35.8" class="teaser" loading="lazy">
+                    <img src="images/paper/phys4d-light.gif" alt="Phys4D: for the same prompt, base Wan2.2 makes a rolling ball grow and split while Phys4D keeps one ball on a smooth path, with consistent depth, motion and 4D trajectories; Physics-IQ rises from 21.3 to 35.8" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/phys4d.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">arXiv</abbr>
                   </div>
                   <div class="pub-content">
@@ -938,7 +1320,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/vlm2-bench.gif" alt="VLM2-Bench: linking matching visual cues across images (same shoes, same plush toy) is easy for people (94.4%) but hard for VLMs (best 59.6%)" class="teaser" loading="lazy">
+                    <img src="images/paper/vlm2-bench-light.gif" alt="VLM2-Bench: linking matching visual cues across images (same shoes, same plush toy) is easy for people (94.4%) but hard for VLMs (best 59.6%)" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/vlm2-bench.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ACL</abbr>
                   </div>
                   <div class="pub-content">
@@ -955,7 +1338,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/multiverse.gif" alt="MultiVerse: a VLM is graded with per-turn checklist items across a multi-turn conversation about an image, and even the best model (GPT-4o) scores under 50%" class="teaser" loading="lazy">
+                    <img src="images/paper/multiverse-light.gif" alt="MultiVerse: a VLM is graded with per-turn checklist items across a multi-turn conversation about an image, and even the best model (GPT-4o) scores under 50%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/multiverse.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ICCV</abbr>
                   </div>
                   <div class="pub-content">
@@ -972,7 +1356,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/pvit.gif" alt="PVIT: given a personalized prefix of faces and names, the model finds Kate in a new scene and refuses to answer about people it was never introduced to" class="teaser" loading="lazy">
+                    <img src="images/paper/pvit-light.gif" alt="PVIT: given a personalized prefix of faces and names, the model finds Kate in a new scene and refuses to answer about people it was never introduced to" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/pvit.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ICLR</abbr>
                   </div>
                   <div class="pub-content">
@@ -989,7 +1374,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/webcot.gif" alt="WebCoT: a web agent clicks the wrong link, rolls back, reflects and compares branches to find the right page, lifting WebVoyager success from 24.7% to 41.0%" class="teaser" loading="lazy">
+                    <img src="images/paper/webcot-light.gif" alt="WebCoT: a web agent clicks the wrong link, rolls back, reflects and compares branches to find the right page, lifting WebVoyager success from 24.7% to 41.0%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/webcot.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">EMNLP</abbr>
                   </div>
                   <div class="pub-content">
@@ -1006,7 +1392,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/fairreason.gif" alt="FairReason: sliding the training mix between reasoning and debiasing data trades accuracy for fairness, and a 1:4 mix trained with RL keeps 88% of reasoning while cutting stereotypes by 10%" class="teaser" loading="lazy">
+                    <img src="images/paper/fairreason-light.gif" alt="FairReason: sliding the training mix between reasoning and debiasing data trades accuracy for fairness, and a 1:4 mix trained with RL keeps 88% of reasoning while cutting stereotypes by 10%" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/fairreason.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">arXiv</abbr>
                   </div>
                   <div class="pub-content">
@@ -1024,7 +1411,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/can.gif" alt="CAN: the server alone mistakes a synthetic fox for a dog, so the client that knows foxes best steers the generator, and each client then replays what it forgets most" class="teaser" loading="lazy">
+                    <img src="images/paper/can-light.gif" alt="CAN: the server alone mistakes a synthetic fox for a dog, so the client that knows foxes best steers the generator, and each client then replays what it forgets most" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/can.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ICML</abbr>
                   </div>
                   <div class="pub-content">
@@ -1041,7 +1429,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/bridge-coder.gif" alt="Bridge-Coder: a model that cannot jump straight from a task to D code crosses on a commented Python code-bridge, lifting pass@1 on R, D, Bash and Racket" class="teaser" loading="lazy">
+                    <img src="images/paper/bridge-coder-light.gif" alt="Bridge-Coder: a model that cannot jump straight from a task to D code crosses on a commented Python code-bridge, lifting pass@1 on R, D, Bash and Racket" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/bridge-coder.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ACL</abbr>
                   </div>
                   <div class="pub-content">
@@ -1063,7 +1452,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/it.gif" alt="Image Textualization: vision experts fact-check an MLLM caption, strike the hallucinated window and add missing details, making descriptions longer and more accurate" class="teaser" loading="lazy">
+                    <img src="images/paper/it-light.gif" alt="Image Textualization: vision experts fact-check an MLLM caption, strike the hallucinated window and add missing details, making descriptions longer and more accurate" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/it.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">NeurIPS</abbr>
                   </div>
                   <div class="pub-content">
@@ -1080,7 +1470,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/mllm-protector.gif" alt="MLLM-Protector: a harm detector flags an MLLM&#x27;s harmful reply and a detoxifier rewrites it into a refusal, cutting attack success from 79% to 6% while the frozen model keeps its accuracy" class="teaser" loading="lazy">
+                    <img src="images/paper/mllm-protector-light.gif" alt="MLLM-Protector: a harm detector flags an MLLM&#x27;s harmful reply and a detoxifier rewrites it into a refusal, cutting attack success from 79% to 6% while the frozen model keeps its accuracy" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/mllm-protector.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">EMNLP</abbr>
                   </div>
                   <div class="pub-content">
@@ -1097,7 +1488,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/fuzzllm.gif" alt="FuzzLLM: a slot machine mixes jailbreak templates, constraints and questions into test prompts, filling a vulnerability heatmap where combined attack classes crack GPT-4 far more often (5% to 38%)" class="teaser" loading="lazy">
+                    <img src="images/paper/fuzzllm-light.gif" alt="FuzzLLM: a slot machine mixes jailbreak templates, constraints and questions into test prompts, filling a vulnerability heatmap where combined attack classes crack GPT-4 far more often (5% to 38%)" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/fuzzllm.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">ICASSP</abbr>
                   </div>
                   <div class="pub-content">
@@ -1114,7 +1506,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/first.gif" alt="FIRST: keep the teacher's top-5 tokens, re-calibrate its over-confidence with temperature scaling, and distill a student that is confident when right and unsure when wrong" class="teaser" loading="lazy">
+                    <img src="images/paper/first-light.gif" alt="FIRST: keep the teacher's top-5 tokens, re-calibrate its over-confidence with temperature scaling, and distill a student that is confident when right and unsure when wrong" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/first.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">EMNLP</abbr>
                   </div>
                   <div class="pub-content">
@@ -1131,7 +1524,8 @@
               <li>
                 <div class="pub-row">
                   <div class="abbr">
-                    <img src="images/paper/core.gif" alt="CORE: as new tasks arrive old memories fade, so the replay buffer gives the most space to the tasks forgotten fastest and replays them back up" class="teaser" loading="lazy">
+                    <img src="images/paper/core-light.gif" alt="CORE: as new tasks arrive old memories fade, so the replay buffer gives the most space to the tasks forgotten fastest and replays them back up" class="teaser teaser-light" width="480" height="300" loading="lazy">
+                    <img src="images/paper/core.gif" alt="" aria-hidden="true" class="teaser teaser-dark" width="480" height="300" loading="lazy">
                     <abbr class="badge">CogSci</abbr>
                   </div>
                   <div class="pub-content">
@@ -1148,6 +1542,27 @@
           </div>
         </section>
 
+        <section id="experience">
+          <h2>Experience</h2>
+          <ul class="timeline">
+            <li>
+              <span class="when">Feb 2025 – May 2025</span>
+              <span class="what"><strong>Tencent AI Lab</strong>, Research Intern
+                <small>Mentor: Tianqing Fang. Web agents and deep research agents (WebCoT, Explore to Evolve).</small></span>
+            </li>
+            <li>
+              <span class="when">Oct 2024 – Jan 2025</span>
+              <span class="what"><strong>MIT Media Lab</strong>, Research Intern
+                <small>With Prof. Paul Liang and Dr. Yi R. (May) Fung. Visual cue linking in VLMs (VLM2-Bench).</small></span>
+            </li>
+            <li>
+              <span class="when">Feb 2024 – Dec 2025</span>
+              <span class="what"><strong>Tong Zhang’s Group, UIUC</strong>, Research Intern
+                <small>With Prof. Tong Zhang. Image Textualization, PVIT, MLLM-Protector, Bridge-Coder.</small></span>
+            </li>
+          </ul>
+        </section>
+
         <section id="awards">
           <h2>Awards</h2>
           <ul class="compact-list">
@@ -1162,15 +1577,34 @@
 
         <section id="education">
           <h2>Education</h2>
-          <ul class="compact-list">
-            <li><strong>Northwestern University</strong>, Ph.D. in Computer Science (2025-2030)</li>
-            <li><strong>Wuhan University</strong> (2021-2025)</li>
-            <li><strong>Shenzhen Middle School</strong> (2018-2021)</li>
+          <ul class="timeline">
+            <li>
+              <span class="when">2025 – 2030</span>
+              <span class="what"><strong>Northwestern University</strong>, Ph.D. in Computer Science
+                <small>Advisor: Prof. Han Liu</small></span>
+            </li>
+            <li>
+              <span class="when">2021 – 2025</span>
+              <span class="what"><strong>Wuhan University</strong>, B.Eng. in Information Security</span>
+            </li>
+            <li>
+              <span class="when">2018 – 2021</span>
+              <span class="what"><strong>Shenzhen Middle School</strong></span>
+            </li>
           </ul>
         </section>
 
         <footer>
-          <small>Inspired by the Minimal Light academic homepage style.</small>
+          <div class="visitors" aria-live="polite">
+            <i class="fa-solid fa-paw" aria-hidden="true"></i>
+            <span><b id="vercount_value_site_uv">–</b> visitors</span>
+            <span class="sep" aria-hidden="true">|</span>
+            <span><b id="vercount_value_site_pv">–</b> page views</span>
+          </div>
+          <div class="footer-meta">
+            <small>© 2026 Jianshu Zhang · Last updated Dec 2026</small>
+            <small>Inspired by the Minimal Light academic homepage style.</small>
+          </div>
         </footer>
       </main>
     </div>
@@ -1196,7 +1630,7 @@
 
       syncThemeToggle();
 
-      const navLinks = Array.from(document.querySelectorAll(".site-nav a"));
+      const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
       const sections = navLinks
         .map((link) => document.querySelector(link.getAttribute("href")))
         .filter(Boolean);
@@ -1219,6 +1653,105 @@
 
         sections.forEach((section) => observer.observe(section));
       }
+
+      // Golden retriever: runs laps around the portrait, sits on the upper arc, answers clicks.
+      (() => {
+        const wrap = document.querySelector(".avatar-wrap");
+        const pet = wrap && wrap.querySelector(".pet");
+        if (!pet) return;
+        const bubble = wrap.querySelector(".pet-bubble");
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const stops = [-42, 0, 38];
+        const words = ["Woof!", "汪!", "♥"];
+        let angle = 38;
+        let dir = 1;
+        let target = angle;
+        let state = "sit";
+        let until = 0;
+        let last = 0;
+        let bubbleTimer = 0;
+
+        const setState = (next) => {
+          state = next;
+          pet.classList.toggle("run", next === "run");
+          pet.classList.toggle("sit", next === "sit");
+        };
+
+        const place = () => pet.style.setProperty("--pet-a", `${angle}deg`);
+
+        const startRun = () => {
+          if (Math.random() < 0.35) dir = -dir;
+          pet.classList.toggle("rev", dir < 0);
+          const stop = stops[Math.floor(Math.random() * stops.length)];
+          const laps = 1 + Math.floor(Math.random() * 2);
+          let delta = (((stop - angle) * dir) % 360 + 360) % 360;
+          if (delta < 30) delta += 360;
+          target = angle + dir * (delta + 360 * (laps - 1));
+          setState("run");
+        };
+
+        const tick = (now) => {
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          if (state === "run") {
+            const left = Math.abs(target - angle);
+            const speed = Math.min(88, 26 + left * 1.6);
+            const step = Math.min(left, speed * dt);
+            angle += dir * step;
+            if (left - step < 0.01) {
+              angle = ((target % 360) + 540) % 360 - 180;
+              setState("sit");
+              until = now + 2400 + Math.random() * 2200;
+            }
+            place();
+          } else if (now > until) {
+            startRun();
+          }
+          requestAnimationFrame(tick);
+        };
+
+        pet.addEventListener("click", () => {
+          const r = wrap.offsetWidth / 2 + 46;
+          const rad = (angle * Math.PI) / 180;
+          bubble.textContent = words[Math.floor(Math.random() * words.length)];
+          bubble.style.left = `${wrap.offsetWidth / 2 + r * Math.sin(rad)}px`;
+          bubble.style.top = `${wrap.offsetHeight / 2 - r * Math.cos(rad)}px`;
+          bubble.classList.add("show");
+          pet.classList.remove("woof");
+          void pet.offsetWidth;
+          pet.classList.add("woof");
+          clearTimeout(bubbleTimer);
+          bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 1300);
+        });
+
+        place();
+        if (reduceMotion) return;
+        until = performance.now() + 1200;
+        requestAnimationFrame((now) => {
+          last = now;
+          requestAnimationFrame(tick);
+        });
+      })();
+
+      // Visitor counter: stays hidden until the counter service returns numbers.
+      (() => {
+        const box = document.querySelector(".visitors");
+        if (!box || !("MutationObserver" in window)) return;
+        const cells = Array.from(box.querySelectorAll("b"));
+        const check = () => {
+          if (cells.every((cell) => /\d/.test(cell.textContent))) {
+            cells.forEach((cell) => {
+              const n = Number(cell.textContent.replace(/[^\d]/g, ""));
+              if (Number.isFinite(n)) cell.textContent = n.toLocaleString("en-US");
+            });
+            box.classList.add("ready");
+            watcher.disconnect();
+          }
+        };
+        const watcher = new MutationObserver(check);
+        cells.forEach((cell) => watcher.observe(cell, { childList: true, characterData: true, subtree: true }));
+      })();
     </script>
+    <script defer src="https://events.vercount.one/js"></script>
   </body>
 </html>
