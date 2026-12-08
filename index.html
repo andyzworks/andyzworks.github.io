@@ -48,8 +48,6 @@
         --grid-dot: rgba(47, 23, 79, 0.13);
         --net: 96, 70, 150;
         --card-bg: rgba(255, 255, 255, 0.72);
-        --term-bg: #1b1030;
-        --term-line: #3a2a55;
         --floating-bg: rgba(255, 255, 255, 0.9);
         --shadow: 0 6px 18px rgba(47, 23, 79, 0.14);
       }
@@ -74,8 +72,6 @@
         --grid-dot: rgba(215, 196, 255, 0.10);
         --net: 190, 165, 255;
         --card-bg: rgba(27, 18, 40, 0.66);
-        --term-bg: #0d0818;
-        --term-line: #352747;
         --floating-bg: rgba(18, 12, 29, 0.88);
         --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       }
@@ -135,68 +131,6 @@
         font-size: 0.72rem;
         font-weight: 500;
         letter-spacing: 0.01em;
-      }
-
-      /* Terminal card */
-      .term {
-        margin: 4px 0 16px;
-        border: 1px solid var(--term-line);
-        border-radius: 10px;
-        background: var(--term-bg);
-        box-shadow: var(--shadow);
-        overflow: hidden;
-        font-family: "JetBrains Mono", "Ubuntu Mono", ui-monospace, monospace;
-        font-size: 0.74rem;
-        line-height: 1.65;
-      }
-
-      .term-bar {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 11px;
-        border-bottom: 1px solid var(--term-line);
-        background: rgba(255, 255, 255, 0.04);
-      }
-
-      .term-bar span {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #f0606e;
-      }
-
-      .term-bar span:nth-child(2) { background: #f6c453; }
-      .term-bar span:nth-child(3) { background: #3ddfb4; }
-
-      .term-bar b {
-        margin-left: 8px;
-        color: #a79fc2;
-        font-size: 0.68rem;
-        font-weight: 400;
-      }
-
-      .term-body {
-        padding: 10px 14px 12px;
-        color: #e8e2ff;
-      }
-
-      .term .ps { color: #3ddfb4; }
-      .term .cmd { color: #ffffff; font-weight: 500; }
-      .term-out { color: #c9bfe6; padding-left: 1.25em; }
-
-      .term .caret {
-        display: inline-block;
-        width: 0.55em;
-        height: 1.05em;
-        margin-left: 3px;
-        vertical-align: -0.18em;
-        background: #3ddfb4;
-        animation: caret-blink 1.1s steps(1) infinite;
-      }
-
-      @keyframes caret-blink {
-        50% { opacity: 0; }
       }
 
       /* Research loop */
@@ -1233,17 +1167,6 @@
       <main>
         <section id="about-me">
           <h2 data-cmd="cat about.md">About Me</h2>
-          <div class="term" role="img" aria-label="Terminal window. whoami: Jianshu Zhang, CS Ph.D. student at Northwestern University. Research question: what does a VLM-based agent need in order to work in the real world. Next: streaming, see the world once and decide what to keep.">
-            <div class="term-bar"><span></span><span></span><span></span><b>jianshu@northwestern: ~ — zsh</b></div>
-            <div class="term-body" aria-hidden="true">
-              <div class="term-line"><span class="ps">❯</span> <span class="cmd" data-type>whoami</span></div>
-              <div class="term-out">Jianshu Zhang (张鉴殊) · CS Ph.D. student @ Northwestern University</div>
-              <div class="term-line"><span class="ps">❯</span> <span class="cmd" data-type>cat question.txt</span></div>
-              <div class="term-out">What does a VLM-based agent need in order to work in the real world?</div>
-              <div class="term-line"><span class="ps">❯</span> <span class="cmd" data-type>echo $NEXT</span></div>
-              <div class="term-out">streaming: see the world once, decide what to keep<span class="caret"></span></div>
-            </div>
-          </div>
           <p class="intro">
             Hi! I’m <strong>Jianshu Zhang (张鉴殊)</strong>, a second-year CS Ph.D. student at
             <strong>Northwestern University</strong>, advised by Prof. Han Liu. I build and evaluate
@@ -1962,35 +1885,6 @@
 
         sections.forEach((section) => observer.observe(section));
       }
-
-      // Terminal card: type the commands once, in order.
-      (() => {
-        const cmds = Array.from(document.querySelectorAll(".term [data-type]"));
-        if (!cmds.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const outs = cmds.map((cmd) => cmd.parentElement.nextElementSibling);
-        const texts = cmds.map((cmd) => cmd.textContent);
-        cmds.forEach((cmd, i) => {
-          cmd.textContent = "";
-          cmd.parentElement.style.visibility = i ? "hidden" : "visible";
-          outs[i].style.visibility = "hidden";
-        });
-        const run = (i) => {
-          if (i >= cmds.length) return;
-          cmds[i].parentElement.style.visibility = "visible";
-          let n = 0;
-          const timer = setInterval(() => {
-            cmds[i].textContent = texts[i].slice(0, ++n);
-            if (n >= texts[i].length) {
-              clearInterval(timer);
-              setTimeout(() => {
-                outs[i].style.visibility = "visible";
-                setTimeout(() => run(i + 1), 320);
-              }, 220);
-            }
-          }, 55);
-        };
-        setTimeout(() => run(0), 500);
-      })();
 
       // Background: slowly drifting node network that reacts to the pointer.
       (() => {
