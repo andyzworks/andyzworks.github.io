@@ -741,38 +741,117 @@
       }
 
       .year-index {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin: 8px 0 14px;
-        font-size: 0.9rem;
+        display: inline-flex;
+        gap: 2px;
+        margin: 8px 0 10px;
+        padding: 3px;
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        background: var(--bg);
+        font-size: 0.92rem;
       }
 
       .year-index a {
-        display: inline-block;
-        padding: 0.12rem 0.6rem;
-        border: 1px solid var(--heading);
-        border-radius: 4px;
-        color: var(--heading);
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        padding: 0.18rem 0.85rem;
+        border-radius: 6px;
+        color: var(--muted);
+        font-weight: 600;
         line-height: 1.35;
         white-space: nowrap;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+
+      .year-index a span {
+        font-family: "JetBrains Mono", "Ubuntu Mono", ui-monospace, monospace;
+        font-size: 0.72rem;
+        font-weight: 500;
+        opacity: 0.75;
       }
 
       .year-index a:hover {
+        color: var(--heading);
+      }
+
+      .year-index a[aria-selected="true"] {
         background: var(--heading);
-        color: #ffffff;
+        color: var(--bg);
+      }
+
+      .pub-frame {
+        position: relative;
+        margin: 0.4rem 0 22px;
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+
+      .pub-frame::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 10px;
+        bottom: 0;
+        height: 44px;
+        background: linear-gradient(to bottom, transparent, var(--bg));
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+
+      .pub-frame.at-end::after {
+        opacity: 0;
       }
 
       .publications {
-        margin-top: 1rem;
+        position: relative;
+        height: min(760px, 78vh);
+        padding: 0 16px 10px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rule) transparent;
+      }
+
+      .publications:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+
+      .publications::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .publications::-webkit-scrollbar-thumb {
+        border: 2px solid var(--bg);
+        border-radius: 8px;
+        background: var(--rule);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .publications {
+          scroll-behavior: auto;
+        }
       }
 
       .publications h3.year {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        margin: 0 -16px 6px;
+        padding: 8px 16px 6px;
+        border-top: 0;
+        border-bottom: 1px solid var(--rule);
+        background: var(--bg);
         color: var(--muted);
-        border-top: 1px solid var(--rule);
-        margin: 26px 0 4px;
-        padding-top: 8px;
         text-align: right;
+      }
+
+      .publications h3.year:not(:first-child) {
+        margin-top: 14px;
       }
 
       .bibliography {
@@ -1083,10 +1162,25 @@
           display: block;
         }
 
+        .year-index {
+          display: flex;
+        }
+
         .year-index a {
-          flex: 1 1 auto;
-          min-width: 90px;
-          text-align: center;
+          flex: 1 1 0;
+          justify-content: center;
+        }
+
+        .publications {
+          height: 72vh;
+          padding: 0 12px 10px;
+        }
+
+        .publications h3.year {
+          margin-left: -12px;
+          margin-right: -12px;
+          padding-left: 12px;
+          padding-right: 12px;
         }
       }
     </style>
@@ -1260,15 +1354,16 @@
 
         <section id="publications">
           <h2 data-cmd="cat papers.bib">Publications</h2>
-          <div class="year-index" aria-label="Publication years">
-            <a href="#year-2026">2026 (14)</a>
-            <a href="#year-2025">2025 (7)</a>
-            <a href="#year-2024">2024 (5)</a>
+          <div class="year-index" role="tablist" aria-label="Publication years">
+            <a href="#year-2026" role="tab" aria-selected="true">2026 <span>14</span></a>
+            <a href="#year-2025" role="tab" aria-selected="false">2025 <span>7</span></a>
+            <a href="#year-2024" role="tab" aria-selected="false">2024 <span>5</span></a>
           </div>
 
-          <p class="pub-legend"><span>*</span> equal contribution &nbsp;·&nbsp; <strong>bold</strong> marks my name &nbsp;·&nbsp; teasers follow the light / dark theme</p>
+          <p class="pub-legend"><span>*</span> equal contribution</p>
 
-          <div class="publications">
+          <div class="pub-frame">
+          <div class="publications" tabindex="0" aria-label="Publications, scroll to see more">
             <h3 class="year" id="year-2026">2026</h3>
             <ol class="bibliography">
 
@@ -1772,6 +1867,7 @@
               </li>
             </ol>
           </div>
+          </div>
         </section>
 
         <section id="experience">
@@ -1885,6 +1981,45 @@
 
         sections.forEach((section) => observer.observe(section));
       }
+
+      // Publications: year tabs scroll a fixed panel; the tab follows the scroll position.
+      (() => {
+        const box = document.querySelector(".publications");
+        const frame = document.querySelector(".pub-frame");
+        const tabs = Array.from(document.querySelectorAll(".year-index a"));
+        if (!box || !tabs.length) return;
+        const heads = tabs.map((tab) => document.getElementById(tab.getAttribute("href").slice(1)));
+        // Sticky headings report their stuck position, so measure from the list that follows each one.
+        const lists = heads.map((head) => head.nextElementSibling);
+        const startOf = (i) => lists[i].offsetTop - heads[i].offsetHeight - 6;
+        let lock = 0;
+
+        const select = (i) => tabs.forEach((tab, k) => tab.setAttribute("aria-selected", String(k === i)));
+
+        tabs.forEach((tab, i) => {
+          tab.addEventListener("click", (event) => {
+            event.preventDefault();
+            select(i);
+            lock = Date.now() + 700;
+            box.scrollTo({ top: i === 0 ? 0 : startOf(i) });
+          });
+        });
+
+        const update = () => {
+          frame.classList.toggle("at-end", box.scrollTop + box.clientHeight >= box.scrollHeight - 4);
+          if (Date.now() < lock) return;
+          let current = 0;
+          lists.forEach((list, i) => {
+            if (startOf(i) - box.scrollTop <= 40) current = i;
+          });
+          if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) current = heads.length - 1;
+          select(current);
+        };
+
+        box.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      })();
 
       // Background: slowly drifting node network that reacts to the pointer.
       (() => {
